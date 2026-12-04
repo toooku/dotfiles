@@ -1,5 +1,13 @@
 # shellcheck disable=SC2148
 ############################
+# Homebrew
+############################
+# ~/.zprofile は Homebrew をインストールしたユーザーにしかないので、ほかのユーザー向けにここでも読む
+if ! command -v brew >/dev/null && [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+
+############################
 # Basic zsh options
 ############################
 setopt no_beep

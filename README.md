@@ -33,9 +33,10 @@ cd ~/dotfiles
 `bootstrap.sh` は次の順に実行します。何度実行しても同じ結果になります。
 
 1. Command Line Tools と Homebrew がなければインストールする
-2. `brew bundle` で `Brewfile` の内容をインストールする
+2. `brew bundle` で `Brewfile` の内容をインストールする。Homebrew の持ち主でないユーザーでは飛ばす
 3. 各パッケージを `stow` でリンクする。リンク先に別のファイルがあれば `.bak` を付けて退避する
 4. `scripts/claude-settings.sh` で `~/.claude/settings.json` を生成する
+5. `~/.gitconfig.local` にメールアドレスがなければ、入力を求めて書き込む
 
 App Store のアプリ(`mas` の行)は、先に App Store にサインインしておく必要があります。
 
@@ -44,6 +45,21 @@ App Store のアプリ(`mas` の行)は、先に App Store にサインインし
 ```bash
 brew install --cask --adopt chatgpt
 ```
+
+## 仕事用と私用で Mac のユーザーを分ける
+
+仕事用と私用で Mac のユーザーを分け、どちらのユーザーでも同じ手順でセットアップします。ユーザーごとに違うものは dotfiles に入れず、各ユーザーのホームに置きます。
+
+- Git のメールアドレス: `~/.gitconfig.local` に書く。`.gitconfig` は `useConfigOnly` にしているので、未設定のままではコミットできない
+- ssh 鍵、`gh` の認証、Claude のログインとメモリ、業務固有の MCP や AWS の設定: 各ユーザーで設定する
+
+Homebrew(`/opt/homebrew`)はインストールしたユーザーの持ち物です。ほかのユーザーからはコマンドを使えますが、インストールや更新はできません。そのため次のようにします。
+
+1. 先に Homebrew の持ち主のユーザーで `./bootstrap.sh` を実行する
+2. もう一方のユーザーでも `./bootstrap.sh` を実行する。`brew bundle` は飛ばされる
+3. `Brewfile` に追加したものは、持ち主のユーザーで `brew bundle install` する
+
+Node や Ruby などは mise でユーザーごとに入るので、Homebrew の持ち主に関係なく使えます。
 
 ## Claude Code の設定
 

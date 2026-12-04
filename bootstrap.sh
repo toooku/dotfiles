@@ -21,12 +21,24 @@ if ! xcode-select -p >/dev/null 2>&1; then
   exit 1
 fi
 
-if ! command -v brew >/dev/null; then
+BREW=/opt/homebrew/bin/brew
+if [ ! -x "$BREW" ]; then
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
+eval "$("$BREW" shellenv)"
 
-brew bundle --file="$DOTFILES_DIR/Brewfile"
+# Homebrew はインストールした Mac のユーザーの持ち物で、ほかのユーザーからはコマンドを使えても
+# インストール・更新はできない。持ち主でないユーザーでは brew bundle を飛ばす
+BREW_PREFIX="$(brew --prefix)"
+if [ -w "$BREW_PREFIX" ]; then
+  brew bundle --file="$DOTFILES_DIR/Brewfile"
+else
+  echo "Homebrew は $(stat -f %Su "$BREW_PREFIX") ユーザーの管理なので brew bundle を飛ばします。追加・更新はそのユーザーで行ってください"
+  if ! command -v stow >/dev/null; then
+    echo "stow がありません。$(stat -f %Su "$BREW_PREFIX") ユーザーで ./bootstrap.sh を先に実行してください" >&2
+    exit 1
+  fi
+fi
 
 # stow の邪魔になる既存ファイル(リポジトリ以外を指すリンクや通常ファイル)を退避する
 backup_conflicts() {
@@ -57,5 +69,19 @@ for pkg in "${PACKAGES[@]}"; do
 done
 
 "$DOTFILES_DIR/scripts/claude-settings.sh"
+
+# コミットに使うメールアドレスは Mac のユーザーごとに ~/.gitconfig.local に置く
+GIT_LOCAL="$HOME/.gitconfig.local"
+if ! git config --file "$GIT_LOCAL" user.email >/dev/null 2>&1; then
+  email=""
+  if [ -t 0 ]; then
+    read -r -p "このユーザーで Git のコミットに使うメールアドレス(空なら後で設定): " email
+  fi
+  if [ -n "$email" ]; then
+    git config --file "$GIT_LOCAL" user.email "$email"
+  else
+    echo "メールアドレスが未設定のため、設定するまでコミットできません: git config --file ~/.gitconfig.local user.email <アドレス>"
+  fi
+fi
 
 echo "dotfiles のセットアップが完了しました"

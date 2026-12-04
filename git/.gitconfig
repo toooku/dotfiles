@@ -1,6 +1,8 @@
 [user]
-	name = toku
-  email = tokunagatukasa@gmail.com
+  name = toku
+  # メールアドレスは Mac のユーザーごとに ~/.gitconfig.local に書く(仕事用と私用で分けるため)
+  # 書いていないときに、ホスト名から推測したアドレスでコミットしないようにする
+  useConfigOnly = true
 
 [core]
   excludesfile = ~/.gitignore_global
@@ -9,4 +11,4 @@
   rebase = false
 
 [include]
-    path = ~/.gitconfig.local
+  path = ~/.gitconfig.local
