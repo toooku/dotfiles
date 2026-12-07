@@ -1,5 +1,5 @@
 [tools]
-node = "24"
+node = "26"
 "npm:@devcontainers/cli" = "latest"
 "npm:vercel" = "latest"
 ruby = "3"
